@@ -354,9 +354,12 @@ write.csv(as.data.frame(ora_down), "results/ORA_down.csv", row.names = FALSE)
 dotplot(ora_up, showCategory = 15, title = "GO BP: Up")
 dotplot(ora_down, showCategory = 15, title = "GO BP: Down")
 ora_up_s <- pairwise_termsim(ora_up); ora_down_s <- pairwise_termsim(ora_down)
-emapplot(ora_up_s, showCategory = 10, layout = "kk")
-emapplot(ora_down_s, showCategory = 10, layout = "kk")
-cnetplot(ora_up, showCategory = 5, circular = FALSE)
+emapplot(ora_up_s, showCategory = 10, layout = "kk") +
+  ggtitle("GO BP enrichment map: upregulated genes")
+emapplot(ora_down_s, showCategory = 10, layout = "kk") +
+  ggtitle("GO BP enrichment map: downregulated genes")
+cnetplot(ora_up, showCategory = 5, circular = FALSE) +
+  ggtitle("Gene-concept network: top 5 upregulated GO BP terms")
 ```
 
 **Results.** 51 GO terms are enriched among upregulated genes and 146 among downregulated genes. Up and down
@@ -388,7 +391,9 @@ Genes were ranked by the DESeq2 Wald statistic (log2FC divided by its standard e
 results. This statistic contains both the direction and size of the effect and its reliability, so it is more
 suitable than log2FC alone (which overrates noisy low-count genes) or the p-value alone (which has no
 direction). GSEA uses the whole ranked list, so no cut-off for DEGs is needed. The Hallmark collection (50 gene
-sets) was tested with 1,000+ permutations (fixed seed) and Benjamini-Hochberg adjustment.
+sets) was tested with `GSEA()` from clusterProfiler (significance estimated with the fgsea algorithm, fixed
+random seed for reproducibility), and p-values were adjusted with the Benjamini-Hochberg method
+(adjusted p-value < 0.05).
 
 ```{r gsea, fig.width=12, fig.height=8}
 res_full <- as.data.frame(res); res_full$entrez <- rownames(res_full)
@@ -404,7 +409,8 @@ gsea_df <- as.data.frame(gsea)
 gsea_df[, c("ID", "NES", "p.adjust")] %>% arrange(desc(NES))
 write.csv(gsea_df, "results/GSEA_hallmark.csv", row.names = FALSE)
 
-dotplot(gsea, showCategory = 20, split = ".sign") + facet_grid(. ~ .sign)
+dotplot(gsea, showCategory = 20, split = ".sign") + facet_grid(. ~ .sign) +
+  ggtitle("GSEA Hallmark: activated and suppressed gene sets (Dex vs Control)")
 gseaplot2(gsea, geneSetID = "HALLMARK_ADIPOGENESIS", title = "Adipogenesis")
 gseaplot2(gsea, geneSetID = "HALLMARK_TNFA_SIGNALING_VIA_NFKB", title = "TNFa signaling via NFkB")
 gseaplot2(gsea, geneSetID = "HALLMARK_E2F_TARGETS", title = "E2F targets")
